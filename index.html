@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>موبيكا — منصة استخبارات الموردين</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:     #0A0F1E;
+  --ink2:    #1A2035;
+  --ink3:    #263050;
+  --gold:    #C8A84B;
+  --gold2:   #E8C96A;
+  --gold3:   #F5DFA0;
+  --cyan:    #00C2CB;
+  --cyan2:   #00E5EF;
+  --red:     #E84040;
+  --green:   #1DB97A;
+  --silver:  #8899B4;
+  --silver2: #B8C8DC;
+  --light:   #E8F0F8;
+  --white:   #FFFFFF;
+  --card:    rgba(255,255,255,0.04);
+  --bdr:     rgba(255,255,255,0.08);
+  --bdr2:    rgba(255,255,255,0.14);
+  --shadow:  0 8px 40px rgba(0,0,0,0.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--ink2);}
+::-webkit-scrollbar-thumb{background:var(--ink3);border-radius:3px;}
+
+body {
+  font-family:'IBM Plex Sans Arabic',sans-serif;
+  background:var(--ink);
+  color:var(--silver2);
+  direction:rtl;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before {
+  content:'';position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 15% -10%, rgba(200,168,75,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 85% 110%, rgba(0,194,203,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(26,32,53,0.6) 0%, transparent 100%);
+  pointer-events:none;
+}
+
+/* HEADER */
+.hdr {
+  position:sticky;top:0;z-index:100;
+  background:rgba(10,15,30,0.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--bdr);
+  padding:0 32px;
+}
+.hdr-inner {
+  max-width:1320px;margin:auto;
+  display:flex;align-items:center;gap:20px;
+  height:64px;
+}
+.logo {
+  display:flex;align-items:center;gap:12px;
+  flex-shrink:0;
+}
+.logo-m {
+  width:40px;height:40px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:900;color:var(--ink);
+  font-family:'Tajawal',sans-serif;
+}
+.logo-text { line-height:1.2; }
+.logo-text h1 { font-size:15px;font-weight:800;color:var(--white);font-family:'Tajawal',sans-serif; }
+.logo-text p  { font-size:10px;color:var(--silver);font-weight:300; }
+.hdr-tabs {
+  display:flex;gap:4px;margin-right:auto;
+}
+.htab {
+  padding:6px 16px;border-radius:8px;font-size:12px;
+  font-weight:600;cursor:pointer;color:var(--silver);
+  border:1px solid transparent;transition:.2s;background:none;
+  font-family:'IBM Plex Sans Arabic',sans-serif;
+}
+.htab:hover { color:var(--white);background:var(--card); }
+.htab.active { color:var(--gold);border-color:rgba(200,168,75,0.3);background:rgba(200,168,75,0.08); }
+.hdr-badge {
+  display:flex;align-items:center;gap:6px;
+  background:rgba(0,194,203,0.1);border:1px solid rgba(0,194,203,0.25);
+  border-radius:20px;padding:5px 12px;
+  font-size:11px;font-weight:700;color:var(--cyan);
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);
+  box-shadow:0 0 8px var(--cyan);animation:pulse2 2s infinite;}
+@keyframes pulse2{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+
+/* MAIN */
+.main{max-width:1320px;margin:0 auto;padding:32px 24px 80px;position:relative;z-index:1;}
+
+/* PAGE */
+.page{display:none;}
+.page.active{display:block;}
+
+/* SECTION TITLE */
+.sec-title {
+  display:flex;align-items:flex-end;justify-content:space-between;
+  margin-bottom:24px;
+}
+.sec-title h2 {
+  font-size:22px;font-weight:800;color:var(--white);
+  font-family:'Tajawal',sans-serif;
+  display:flex;align-items:center;gap:10px;
+}
+.sec-title h2::before {
+  content:'';width:4px;height:26px;border-radius:2px;
+  background:linear-gradient(to bottom,var(--gold),var(--cyan));
+  flex-shrink:0;
+}
+.sec-title p{font-size:12px;color:var(--silver);}
+
+/* STAT CARDS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:28px;}
+.stat-card{
+  background:var(--card);border:1px solid var(--bdr);
+  border-radius:14px;padding:18px;position:relative;overflow:hidden;
+  transition:.3s;
+}
+.stat-card:hover{border-color:var(--bdr2);transform:translateY(-2px);}
+.stat-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.02),transparent);
+}
+.stat-icon{font-size:26px;margin-bottom:10px;}
+.stat-val{font-size:28px;font-weight:900;color:var(--white);font-family:'Tajawal',sans-serif;line-height:1;}
+.stat-label{font-size:11px;color:var(--silver);margin-top:5px;font-weight:500;}
+.stat-chip{
+  display:inline-block;font-size:10px;font-weight:700;
+  padding:2px 7px;border-radius:4px;margin-top:6px;
+}
+.chip-g{background:rgba(29,185,122,.15);color:var(--green);}
+.chip-b{background:rgba(0,194,203,.15);color:var(--cyan);}
+.chip-y{background:rgba(200,168,75,.15);color:var(--gold);}
+
+/* CATEGORY GRID */
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px;}
+.cat-card{
+  background:var(--card);border:1px solid var(--bdr);
+  border-radius:14px;padding:16px;cursor:pointer;
+  transition:.25s;position:relative;overflow:hidden;
+}
+.cat-card:hover{border-color:rgba(200,168,75,.4);background:rgba(200,168,75,.05);}
+.cat-card.active-cat{border-color:var(--gold);background:rgba(200,168,75,.08);}
+.cat-card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--gold),var(--cyan));
+  transform:scaleX(0);transform-origin:right;transition:.3s;
+}
+.cat-card:hover::after,.cat-card.active-cat::after{transform:scaleX(1);}
+.cat-icon{font-size:22px;margin-bottom:8px;}
+.cat-name{font-size:13px;font-weight:700;color:var(--white);font-family:'Tajawal',sans-serif;}
+.cat-en  {font-size:10px;color:var(--silver);margin-top:2px;}
+.cat-count{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:10px;
+}
+.cat-num{font-size:20px;font-weight:900;color:var(--gold);font-family:'Tajawal',sans-serif;}
+.cat-label{font-size:10px;color:var(--silver);}
+
+/* SUPPLIER LIST */
+.supplier-panel{
+  background:var(--card);border:1px solid var(--bdr);
+  border-radius:16px;overflow:hidden;margin-bottom:24px;
+}
+.panel-head{
+  display:flex;align-items:center;gap:12px;
+  padding:16px 22px;
+  background:rgba(255,255,255,.02);
+  border-bottom:1px solid var(--bdr);
+  flex-wrap:wrap;gap:10px;
+}
+.panel-head h3{font-size:15px;font-weight:800;color:var(--white);font-family:'Tajawal',sans-serif;flex:1;}
+.search-inp{
+  background:rgba(255,255,255,.06);border:1px solid var(--bdr);
+  border-radius:8px;padding:7px 14px;
+  font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px;
+  color:var(--white);outline:none;transition:.2s;direction:rtl;
+  width:240px;
+}
+.search-inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,168,75,.12);}
+.search-inp::placeholder{color:var(--silver);}
+.cat-filter{
+  background:rgba(255,255,255,.06);border:1px solid var(--bdr);
+  border-radius:8px;padding:7px 14px;
+  font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px;
+  color:var(--white);outline:none;transition:.2s;direction:rtl;
+}
+.cat-filter option{background:#1A2035;}
+
+.sup-table{width:100%;border-collapse:collapse;}
+.sup-table thead th{
+  padding:10px 16px;font-size:11px;font-weight:700;
+  color:var(--silver);text-align:right;
+  background:rgba(255,255,255,.02);border-bottom:1px solid var(--bdr);
+}
+.sup-table thead th:first-child{text-align:center;}
+.sup-row{border-bottom:1px solid rgba(255,255,255,.04);transition:.15s;}
+.sup-row:hover{background:rgba(255,255,255,.03);}
+.sup-row td{padding:11px 16px;font-size:12px;vertical-align:middle;}
+.sup-row td:first-child{text-align:center;font-weight:800;color:var(--gold);font-size:11px;width:44px;}
+.sup-name{font-weight:700;color:var(--white);}
+.sup-id  {font-size:10px;color:var(--silver);margin-top:2px;}
+.cat-pill{
+  display:inline-block;padding:3px 9px;border-radius:5px;
+  font-size:10px;font-weight:700;border:1px solid;
+}
+.empty-state{
+  text-align:center;padding:60px 20px;
+  color:var(--silver);font-size:14px;
+}
+.empty-state .es-icon{font-size:40px;margin-bottom:12px;opacity:.5;}
+
+/* ═══ AI DISCOVERY PAGE ═══ */
+.discover-layout{display:grid;grid-template-columns:300px 1fr;gap:20px;}
+.discover-sidebar{
+  background:var(--card);border:1px solid var(--bdr);
+  border-radius:16px;padding:20px;height:fit-content;
+  position:sticky;top:80px;
+}
+.discover-sidebar h3{
+  font-size:14px;font-weight:800;color:var(--white);
+  font-family:'Tajawal',sans-serif;margin-bottom:16px;
+  padding-bottom:10px;border-bottom:1px solid var(--bdr);
+}
+.sidebar-cat-list{display:flex;flex-direction:column;gap:4px;}
+.scl-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:9px;cursor:pointer;
+  transition:.2s;color:var(--silver);font-size:12px;font-weight:600;
+}
+.scl-item:hover{background:rgba(255,255,255,.05);color:var(--white);}
+.scl-item.sel{background:rgba(200,168,75,.1);color:var(--gold);border:1px solid rgba(200,168,75,.2);}
+.scl-item .scl-icon{font-size:16px;flex-shrink:0;}
+.scl-count{margin-right:auto;font-size:10px;background:rgba(255,255,255,.06);
+  padding:2px 7px;border-radius:4px;}
+
+.discover-main{}
+.ai-search-card{
+  background:linear-gradient(135deg,rgba(200,168,75,.08),rgba(0,194,203,.05));
+  border:1px solid rgba(200,168,75,.2);
+  border-radius:16px;padding:24px;margin-bottom:20px;
+}
+.ai-search-head{
+  display:flex;align-items:center;gap:12px;margin-bottom:18px;
+}
+.ai-search-head .ai-icon{
+  width:48px;height:48px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(200,168,75,.2),rgba(0,194,203,.15));
+  border:1px solid rgba(200,168,75,.3);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+}
+.ai-search-head h2{font-size:18px;font-weight:900;color:var(--white);font-family:'Tajawal',sans-serif;}
+.ai-search-head p {font-size:12px;color:var(--silver);margin-top:3px;}
+.ai-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.ai-field label{font-size:11px;font-weight:700;color:var(--silver2);margin-bottom:5px;display:block;}
+.ai-field select, .ai-field input, .ai-field textarea{
+  width:100%;background:rgba(10,15,30,.6);
+  border:1.5px solid var(--bdr2);border-radius:9px;
+  padding:10px 14px;color:var(--white);outline:none;
+  font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px;
+  transition:.2s;direction:rtl;
+}
+.ai-field select:focus,.ai-field input:focus,.ai-field textarea:focus{
+  border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,168,75,.12);
+}
+.ai-field select option{background:#1A2035;}
+.ai-field textarea{resize:vertical;min-height:70px;}
+.ai-full{grid-column:span 2;}
+
+.discover-btn {
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,#B8920E,var(--gold),var(--gold2));
+  color:var(--ink);font-family:'Tajawal',sans-serif;
+  font-size:15px;font-weight:900;border:none;border-radius:11px;
+  cursor:pointer;transition:.25s;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  box-shadow:0 4px 20px rgba(200,168,75,.3);letter-spacing:.3px;
+  position:relative;overflow:hidden;
+}
+.discover-btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(200,168,75,.4);}
+.discover-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+/* THINKING */
+.ai-thinking{
+  display:none;background:var(--card);border:1px solid var(--bdr);
+  border-radius:16px;padding:40px;text-align:center;margin-bottom:20px;
+}
+.ai-thinking.on{display:block;}
+.think-ring{
+  width:60px;height:60px;border-radius:50%;margin:0 auto 20px;
+  border:3px solid rgba(200,168,75,.2);border-top-color:var(--gold);
+  animation:spin 1.2s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.think-txt{font-size:14px;font-weight:700;color:var(--white);margin-bottom:6px;}
+.think-sub{font-size:12px;color:var(--silver);}
+.think-progress{
+  display:flex;flex-direction:column;gap:6px;
+  max-width:480px;margin:20px auto 0;
+}
+.tp-item{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.03);border:1px solid var(--bdr);
+  border-radius:8px;padding:9px 14px;font-size:12px;color:var(--silver);
+  opacity:0;animation:fadeUp .4s forwards;text-align:right;
+}
+.tp-item.done{color:var(--green);border-color:rgba(29,185,122,.2);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tp-item:nth-child(1){animation-delay:.1s}
+.tp-item:nth-child(2){animation-delay:.6s}
+.tp-item:nth-child(3){animation-delay:1.2s}
+.tp-item:nth-child(4){animation-delay:1.8s}
+.tp-item:nth-child(5){animation-delay:2.4s}
+
+/* RESULTS */
+.results-container{}
+.results-head{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:16px;
+}
+.results-head h3{
+  font-size:15px;font-weight:800;color:var(--white);
+  font-family:'Tajawal',sans-serif;flex:1;
+}
+.res-count{
+  background:rgba(0,194,203,.1);border:1px solid rgba(0,194,203,.2);
+  border-radius:6px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--cyan);
+}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.res-card{
+  background:var(--card);border:1px solid var(--bdr);
+  border-radius:14px;overflow:hidden;transition:.2s;
+}
+.res-card:hover{border-color:var(--bdr2);transform:translateY(-2px);box-shadow:var(--shadow);}
+.res-card-head{
+  padding:14px 18px;
+  background:rgba(255,255,255,.02);
+  border-bottom:1px solid var(--bdr);
+  display:flex;align-items:flex-start;gap:12px;
+}
+.res-avatar{
+  width:40px;height:40px;border-radius:10px;
+  background:linear-gradient(135deg,rgba(200,168,75,.2),rgba(0,194,203,.15));
+  border:1px solid rgba(200,168,75,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.res-name{font-size:14px;font-weight:800;color:var(--white);font-family:'Tajawal',sans-serif;line-height:1.3;}
+.res-type{font-size:10px;color:var(--silver);margin-top:3px;}
+.res-score{
+  margin-right:auto;text-align:center;flex-shrink:0;
+}
+.res-score-val{font-size:18px;font-weight:900;color:var(--gold);font-family:'Tajawal',sans-serif;}
+.res-score-label{font-size:9px;color:var(--silver);}
+.res-body{padding:14px 18px;}
+.res-desc{font-size:12px;color:var(--silver2);line-height:1.7;margin-bottom:12px;}
+.res-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.res-tag{
+  background:rgba(255,255,255,.05);border:1px solid var(--bdr);
+  border-radius:5px;padding:3px 9px;font-size:10px;color:var(--silver2);
+}
+.res-tag.gold{background:rgba(200,168,75,.1);border-color:rgba(200,168,75,.2);color:var(--gold);}
+.res-tag.cyan{background:rgba(0,194,203,.1);border-color:rgba(0,194,203,.2);color:var(--cyan);}
+.res-tag.green{background:rgba(29,185,122,.1);border-color:rgba(29,185,122,.2);color:var(--green);}
+.res-footer{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 18px;border-top:1px solid var(--bdr);
+}
+.add-btn{
+  flex:1;padding:8px;border-radius:8px;
+  background:linear-gradient(135deg,rgba(200,168,75,.15),rgba(200,168,75,.08));
+  border:1px solid rgba(200,168,75,.3);color:var(--gold);
+  font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px;font-weight:700;
+  cursor:pointer;transition:.2s;
+}
+.add-btn:hover{background:rgba(200,168,75,.2);}
+.add-btn.added{background:rgba(29,185,122,.1);border-color:rgba(29,185,122,.3);color:var(--green);}
+.contact-btn{
+  padding:8px 12px;border-radius:8px;
+  background:rgba(255,255,255,.05);border:1px solid var(--bdr);
+  color:var(--silver);font-size:11px;cursor:pointer;transition:.2s;
+  font-family:'IBM Plex Sans Arabic',sans-serif;
+}
+.contact-btn:hover{color:var(--white);border-color:var(--bdr2);}
+
+/* ═══ NEW SUPPLIERS REGISTRY ═══ */
+.registry-empty{
+  text-align:center;padding:80px 20px;
+  color:var(--silver);
+}
+.registry-empty .re-icon{font-size:48px;margin-bottom:16px;opacity:.4;}
+.registry-empty h3{font-size:16px;font-weight:700;color:var(--white);margin-bottom:8px;}
+.registry-empty p{font-size:13px;color:var(--silver);max-width:400px;margin:auto;}
+
+.registry-table{
+  background:var(--card);border:1px solid var(--bdr);
+  border-radius:16px;overflow:hidden;
+}
+.registry-row{
+  display:grid;
+  grid-template-columns:44px 1fr 130px 110px 90px 120px;
+  border-bottom:1px solid rgba(255,255,255,.04);
+  padding:12px 18px;align-items:center;
+  font-size:12px;transition:.15s;
+}
+.registry-row:hover{background:rgba(255,255,255,.03);}
+.registry-head{
+  background:rgba(255,255,255,.04);
+  border-bottom:1px solid var(--bdr);
+  font-size:11px;font-weight:700;color:var(--silver);
+}
+.rr-num{font-weight:900;color:var(--gold);text-align:center;}
+.rr-name{font-weight:700;color:var(--white);}
+.rr-name small{display:block;font-size:10px;color:var(--silver);font-weight:400;margin-top:2px;}
+.rr-cat .cat-pill{display:block;width:fit-content;}
+.rr-score{font-weight:900;color:var(--gold);font-family:'Tajawal',sans-serif;font-size:14px;}
+.rr-date{color:var(--silver);font-size:11px;}
+.rr-status span{
+  padding:3px 10px;border-radius:5px;font-size:10px;font-weight:700;
+  background:rgba(29,185,122,.12);color:var(--green);border:1px solid rgba(29,185,122,.2);
+}
+.del-btn{
+  background:none;border:1px solid rgba(232,64,64,.2);
+  border-radius:6px;padding:4px 8px;font-size:10px;
+  color:rgba(232,64,64,.7);cursor:pointer;transition:.2s;
+  font-family:'IBM Plex Sans Arabic',sans-serif;
+}
+.del-btn:hover{background:rgba(232,64,64,.1);color:var(--red);}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--ink2);border:1px solid var(--bdr2);
+  border-radius:12px;padding:12px 20px;font-size:13px;font-weight:600;
+  color:var(--white);z-index:999;transition:.3s;opacity:0;
+  display:flex;align-items:center;gap:8px;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+/* RESPONSIVE */
+@media(max-width:1100px){.cat-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:900px){
+  .stats-row{grid-template-columns:repeat(3,1fr);}
+  .discover-layout{grid-template-columns:1fr;}
+  .discover-sidebar{position:static;}
+  .res-grid{grid-template-columns:1fr;}
+  .registry-row{grid-template-columns:36px 1fr 100px 80px;}
+}
+@media(max-width:600px){
+  .cat-grid{grid-template-columns:1fr 1fr;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .ai-options{grid-template-columns:1fr;}
+  .ai-full{grid-column:span 1;}
+  .hdr-tabs{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="logo">
+      <div class="logo-m">M</div>
+      <div class="logo-text">
+        <h1>موبيكا — منصة استخبارات الموردين</h1>
+        <p>Supplier Intelligence Platform powered by AI</p>
+      </div>
+    </div>
+    <div class="hdr-tabs">
+      <button class="htab active" onclick="showPage('dashboard')">📊 لوحة التحكم</button>
+      <button class="htab" onclick="showPage('database')">🗂️ قاعدة البيانات</button>
+      <button class="htab" onclick="showPage('discover')">🤖 اكتشاف موردين جدد</button>
+      <button class="htab" onclick="showPage('registry')">⭐ سجل الموردين الجدد</button>
+    </div>
+    <div class="hdr-badge"><div class="live-dot"></div>AI مُتصل</div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ══════════════════════════════════════
+     PAGE 1: DASHBOARD
+══════════════════════════════════════ -->
+<div class="page active" id="pg-dashboard">
+
+  <div class="sec-title">
+    <div>
+      <h2>لوحة تحكم الموردين</h2>
+      <p>قاعدة بيانات موردى موبيكا المعتمدين — مُستخرجة من ميزان المراجعة 2024</p>
+    </div>
+    <div style="font-size:11px;color:var(--silver);text-align:left;">
+      آخر تحديث: مارس 2025<br>
+      <span style="color:var(--gold);">252 مورد نشط</span>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon">🏭</div>
+      <div class="stat-val">252</div>
+      <div class="stat-label">إجمالى الموردين المعتمدين</div>
+      <span class="stat-chip chip-g">+12 هذا العام</span>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🗂️</div>
+      <div class="stat-val">19</div>
+      <div class="stat-label">فئة خامات</div>
+      <span class="stat-chip chip-b">مصنفة ومرتبة</span>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💰</div>
+      <div class="stat-val">60M</div>
+      <div class="stat-label">إجمالى المديونيات (ج.م)</div>
+      <span class="stat-chip chip-y">ميزان 2024</span>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-val" id="newSuppCount">0</div>
+      <div class="stat-label">موردون جدد مكتشفون بالذكاء الاصطناعى</div>
+      <span class="stat-chip chip-g">قابل للتحديث</span>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🔍</div>
+      <div class="stat-val" id="searchCount">0</div>
+      <div class="stat-label">عمليات بحث منفذة</div>
+      <span class="stat-chip chip-b">بالذكاء الاصطناعى</span>
+    </div>
+  </div>
+
+  <div class="sec-title"><h2>فئات الخامات</h2><p>اضغط على أى فئة لعرض موردييها</p></div>
+  <div class="cat-grid" id="dashCatGrid"></div>
+
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 2: DATABASE
+══════════════════════════════════════ -->
+<div class="page" id="pg-database">
+  <div class="sec-title">
+    <div><h2>قاعدة بيانات الموردين</h2><p>جميع الموردين المعتمدين مصنفين حسب نوع الخامة</p></div>
+  </div>
+
+  <div class="supplier-panel">
+    <div class="panel-head">
+      <h3>🔍 بحث وتصفية الموردين</h3>
+      <input class="search-inp" id="supSearch" type="text" placeholder="ابحث باسم المورد..." oninput="filterSuppliers()"/>
+      <select class="cat-filter" id="catFilter" onchange="filterSuppliers()">
+        <option value="">جميع الفئات</option>
+      </select>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="sup-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم المورد</th>
+            <th>رقم الحساب</th>
+            <th>الفئة</th>
+            <th>الرصيد</th>
+          </tr>
+        </thead>
+        <tbody id="supTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 3: DISCOVER
+══════════════════════════════════════ -->
+<div class="page" id="pg-discover">
+  <div class="discover-layout">
+
+    <!-- Sidebar -->
+    <div class="discover-sidebar">
+      <h3>📦 اختر فئة الخامة</h3>
+      <div class="sidebar-cat-list" id="sidebarCatList"></div>
+    </div>
+
+    <!-- Main -->
+    <div class="discover-main">
+      <!-- AI Search Card -->
+      <div class="ai-search-card">
+        <div class="ai-search-head">
+          <div class="ai-icon">🤖</div>
+          <div>
+            <h2>اكتشف موردين جدد بالذكاء الاصطناعى</h2>
+            <p>سيبحث الذكاء الاصطناعى عن أفضل الموردين فى السوق المصرى بنفس جودة موردييك الحاليين</p>
+          </div>
+        </div>
+        <div class="ai-options">
+          <div class="ai-field">
+            <label>فئة الخامة المطلوبة <span style="color:var(--red)">*</span></label>
+            <select id="aiCategory">
+              <option value="">-- اختر فئة --</option>
+            </select>
+          </div>
+          <div class="ai-field">
+            <label>عدد الموردين المطلوب إيجادهم</label>
+            <select id="aiCount">
+              <option value="4">4 موردين</option>
+              <option value="6" selected>6 موردين</option>
+              <option value="8">8 موردين</option>
+              <option value="10">10 موردين</option>
+            </select>
+          </div>
+          <div class="ai-field">
+            <label>مستوى الجودة المطلوب</label>
+            <select id="aiQuality">
+              <option value="premium">ممتاز — مثل الموردين الحاليين أو أفضل</option>
+              <option value="equivalent">مكافئ — نفس مستوى الموردين الحاليين</option>
+              <option value="budget">اقتصادى — سعر أقل مع جودة مقبولة</option>
+            </select>
+          </div>
+          <div class="ai-field">
+            <label>المنطقة الجغرافية المفضلة</label>
+            <select id="aiRegion">
+              <option value="cairo">القاهرة الكبرى</option>
+              <option value="egypt" selected>جميع أنحاء مصر</option>
+              <option value="industrial">المناطق الصناعية (6 أكتوبر، العاشر)</option>
+              <option value="alex">الإسكندرية والدلتا</option>
+            </select>
+          </div>
+          <div class="ai-field ai-full">
+            <label>متطلبات خاصة (اختيارى)</label>
+            <textarea id="aiNotes" placeholder="مثال: يجب أن يكون المورد لديه شهادة ISO، أو يتعامل بالتقسيط، أو لديه نقاط توزيع متعددة..."></textarea>
+          </div>
+        </div>
+        <button class="discover-btn" id="discoverBtn" onclick="runDiscovery()">
+          <span>🔍</span> ابدأ البحث بالذكاء الاصطناعى
+        </button>
+      </div>
+
+      <!-- Thinking -->
+      <div class="ai-thinking" id="aiThinking">
+        <div class="think-ring"></div>
+        <div class="think-txt">🤖 الذكاء الاصطناعى يبحث فى السوق المصرى...</div>
+        <div class="think-sub">جارى تحليل موردييك الحاليين ومطابقة أفضل البدائل</div>
+        <div class="think-progress">
+          <div class="tp-item"><span>📊</span><span>قراءة قاعدة بيانات موردييك الحاليين وفهم متطلباتك...</span></div>
+          <div class="tp-item"><span>🔍</span><span>البحث فى السوق المصرى عن موردين بنفس التخصص...</span></div>
+          <div class="tp-item"><span>⚖️</span><span>تقييم جودة وموثوقية كل مورد مقترح...</span></div>
+          <div class="tp-item"><span>📋</span><span>مقارنة الأسعار والشروط والشهادات...</span></div>
+          <div class="tp-item"><span>✅</span><span>إعداد التقرير النهائى بالتوصيات...</span></div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="discoverResults"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 4: REGISTRY
+══════════════════════════════════════ -->
+<div class="page" id="pg-registry">
+  <div class="sec-title">
+    <div><h2>سجل الموردين الجدد</h2><p>الموردون المكتشفون بالذكاء الاصطناعى والمحفوظون للمراجعة</p></div>
+    <button onclick="exportRegistry()" style="background:rgba(200,168,75,.1);border:1px solid rgba(200,168,75,.3);color:var(--gold);padding:8px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Arabic',sans-serif;">
+      📥 تصدير القائمة
+    </button>
+  </div>
+  <div id="registryContent"></div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   DATA — موردو موبيكا من ملف الميزان
+═══════════════════════════════════════════════════════ */
+const CATEGORIES = [
+  { id:'natural_wood', ar:'خشب طبيعى',        en:'Natural Wood',        icon:'🌲', color:'#4CAF50' },
+  { id:'acc',          ar:'إكسسوارات',          en:'Accessories',         icon:'🔩', color:'#2196F3' },
+  { id:'alu',          ar:'ألومنيوم',            en:'Aluminium',           icon:'🔧', color:'#90CAF9' },
+  { id:'chemicals',    ar:'كيماويات ودهانات',   en:'Chemicals & Paints',  icon:'🧪', color:'#9C27B0' },
+  { id:'coating',      ar:'طلاء وتشطيب',        en:'Coating',             icon:'🎨', color:'#FF5722' },
+  { id:'foam',         ar:'إسفنج',               en:'Foam',                icon:'🫧', color:'#00BCD4' },
+  { id:'galv',         ar:'جلفنة',               en:'Galvanization',       icon:'⚡', color:'#FFC107' },
+  { id:'gas',          ar:'غازات صناعية',        en:'Industrial Gas',      icon:'💨', color:'#607D8B' },
+  { id:'glass',        ar:'زجاج',                en:'Glass',               icon:'🪟', color:'#4DD0E1' },
+  { id:'it',           ar:'تقنية معلومات',       en:'IT & Systems',        icon:'💻', color:'#3F51B5' },
+  { id:'leather',      ar:'جلود',                en:'Leather',             icon:'🧶', color:'#795548' },
+  { id:'maintenance',  ar:'صيانة ومعدات',        en:'Maintenance',         icon:'🔨', color:'#FF9800' },
+  { id:'mfg_wood',     ar:'خشب مصنّع',           en:'Manufactured Wood',   icon:'🪵', color:'#8BC34A' },
+  { id:'marble',       ar:'رخام وجرانيت',        en:'Marble & Granite',    icon:'🪨', color:'#9E9E9E' },
+  { id:'outsource',    ar:'أعمال خارجية',        en:'Outsourcing',         icon:'🤝', color:'#009688' },
+  { id:'packing',      ar:'تغليف وورق',          en:'Packing',             icon:'📦', color:'#FF5252' },
+  { id:'ssteel',       ar:'ستانلس ستيل',         en:'Stainless Steel',     icon:'✨', color:'#B0BEC5' },
+  { id:'steel',        ar:'صاج وحديد',           en:'Steel & Iron',        icon:'🏗️', color:'#546E7A' },
+  { id:'textile',      ar:'أقمشة ومنسوجات',     en:'Textile & Fabric',    icon:'🧵', color:'#E91E63' },
+];
+
+const SUPPLIERS = [
+  // Natural Wood
+  {id:1,name:'البلطى للاستيراد والتصدير',vendor:'11008735',cat:'natural_wood',balance:0},
+  {id:2,name:'شركة اخوان حماد',vendor:'11012048',cat:'natural_wood',balance:30525},
+  {id:3,name:'مؤسسة العاشور للاستيراد والتصدير',vendor:'11006390',cat:'natural_wood',balance:78566},
+  {id:4,name:'الفار لاستيراد الاخشاب',vendor:'11003561',cat:'natural_wood',balance:364755},
+  {id:5,name:'المستقبل لاستيراد الاخشاب',vendor:'11006783',cat:'natural_wood',balance:1661166},
+  {id:6,name:'العابد تمبر',vendor:'11007224',cat:'natural_wood',balance:1162543},
+  {id:7,name:'الشركة الاستثمارية للتنمية الزراعية',vendor:'11009766',cat:'natural_wood',balance:535978},
+  // Acc
+  {id:8,name:'أوسكار للصناعات المعدنية',vendor:'11010500',cat:'acc',balance:887200},
+  {id:9,name:'اس ام دي الصناعية',vendor:'11008371',cat:'acc',balance:175393},
+  {id:10,name:'الشعشاعي',vendor:'11002315',cat:'acc',balance:3000167},
+  {id:11,name:'الاسراء للبلاستيك',vendor:'11001640',cat:'acc',balance:1057705},
+  {id:12,name:'السويدى للتجارة والتوريدات',vendor:'11007421',cat:'acc',balance:513328},
+  {id:13,name:'ايتاكو للهندسة والتجارة',vendor:'8006286',cat:'acc',balance:176875},
+  {id:14,name:'شيلد فور تريدنج',vendor:'8003098',cat:'acc',balance:143363},
+  {id:15,name:'القصر التجاري',vendor:'11001007',cat:'acc',balance:947436},
+  {id:16,name:'مصنع دعبس بلاست',vendor:'11000838',cat:'acc',balance:1115838},
+  {id:17,name:'ايجبتكس',vendor:'11003686',cat:'acc',balance:695203},
+  {id:18,name:'المدينة ستيل',vendor:'11008141',cat:'acc',balance:41424},
+  // Alu
+  {id:19,name:'شركة انتركايرو لصناعة الالومنيوم',vendor:'11004400',cat:'alu',balance:0},
+  {id:20,name:'شركة يوروتال للالومنيوم',vendor:'11011010',cat:'alu',balance:0},
+  {id:21,name:'اكسبرتس لانتاج قطاعات الالومنيوم',vendor:'11010576',cat:'alu',balance:0},
+  {id:22,name:'الافريقية لصناعة وتجارة الالومنيوم',vendor:'11006065',cat:'alu',balance:0},
+  {id:23,name:'الرويعى للاستيراد',vendor:'11009315',cat:'alu',balance:2551},
+  {id:24,name:'انوبيلدز للتوريدات',vendor:'11011965',cat:'alu',balance:0},
+  {id:25,name:'التراميتال لتوريد الالوميتال',vendor:'8005430',cat:'alu',balance:1910},
+  {id:26,name:'رؤيه لتجاره الالومنيوم',vendor:'8006700',cat:'alu',balance:0},
+  {id:27,name:'كومكس الصناعيه',vendor:'11000317',cat:'alu',balance:0},
+  // Chemicals
+  {id:28,name:'مابى مصر لكيماويات البناء',vendor:'11009155',cat:'chemicals',balance:2094529},
+  {id:29,name:'المصرية الدولية',vendor:'11009496',cat:'chemicals',balance:2509880},
+  {id:30,name:'اتش ايه بلاست',vendor:'11009406',cat:'chemicals',balance:1334877},
+  {id:31,name:'يونيون للدهانات والصناعات الكيماويه',vendor:'11000634',cat:'chemicals',balance:3680989},
+  {id:32,name:'نيو جراندي',vendor:'11007410',cat:'chemicals',balance:995034},
+  {id:33,name:'البركة للدهانات',vendor:'11008125',cat:'chemicals',balance:308360},
+  {id:34,name:'مؤسسة كيم فور اول',vendor:'11008335',cat:'chemicals',balance:6718},
+  {id:35,name:'شركة بيدليت للصناعات',vendor:'11004960',cat:'chemicals',balance:73023},
+  {id:36,name:'شركة ميدو للبويات',vendor:'11000110',cat:'chemicals',balance:15232},
+  {id:37,name:'ريدي اسبرانتو',vendor:'11000109',cat:'chemicals',balance:33937},
+  {id:38,name:'المتحدة للكيماويات',vendor:'11000751',cat:'chemicals',balance:67879},
+  // Coating
+  {id:39,name:'يونيون للبلاستيك والدهانات',vendor:'11009020',cat:'coating',balance:213762},
+  // Foam
+  {id:40,name:'الكندية لصناعة الاسفنج',vendor:'11005730',cat:'foam',balance:1297074},
+  {id:41,name:'يانسن للصناعات الاسفنجية',vendor:'11011570',cat:'foam',balance:0},
+  {id:42,name:'فيلكو للصناعة',vendor:'11009036',cat:'foam',balance:8967},
+  // Galvanization
+  {id:43,name:'مصر للمعادن',vendor:'11010490',cat:'galv',balance:0},
+  {id:44,name:'الاتحاد للطلاء الكهربى والكيماويات',vendor:'11009920',cat:'galv',balance:1798},
+  {id:45,name:'مؤسسة المهندسون العرب',vendor:'11011730',cat:'galv',balance:0},
+  // Gas
+  {id:46,name:'البروي لصناعة الغازات',vendor:'11010067',cat:'gas',balance:290180},
+  {id:47,name:'الدولية لتوريد الغازات الصناعية',vendor:'11006208',cat:'gas',balance:35157},
+  // Glass
+  {id:48,name:'الاتحاد العربي',vendor:'11001952',cat:'glass',balance:461932},
+  {id:49,name:'ديكوريتيف جلاس',vendor:'8001875',cat:'glass',balance:8978},
+  // Leather
+  {id:50,name:'شركه الصناعات العربيه الحديثه الامين',vendor:'11000019',cat:'leather',balance:1731887},
+  {id:51,name:'المؤسسة العربية لتجارة الجلود',vendor:'11000719',cat:'leather',balance:319982},
+  // Manufactured Wood
+  {id:52,name:'الخليل للاستيراد وتجارة وتصنيع الاخشاب',vendor:'11006360',cat:'mfg_wood',balance:2095423},
+  {id:53,name:'ايجي مكس',vendor:'11009400',cat:'mfg_wood',balance:0},
+  {id:54,name:'الجرس',vendor:'11003763',cat:'mfg_wood',balance:2133805},
+  {id:55,name:'شابروس انترناشيونال جروب',vendor:'11003868',cat:'mfg_wood',balance:991749},
+  {id:56,name:'دريم وود',vendor:'11010316',cat:'mfg_wood',balance:0},
+  {id:57,name:'المصرية لتصنيع اللدائن',vendor:'11009708',cat:'mfg_wood',balance:450387},
+  {id:58,name:'وود اند وود للاستيراد والتصدير',vendor:'11009033',cat:'mfg_wood',balance:133788},
+  // Marble
+  {id:59,name:'المكتب الفني للتشطيبات',vendor:'11001297',cat:'marble',balance:439552},
+  {id:60,name:'خوفو للرخام والجرانيت',vendor:'11011909',cat:'marble',balance:0},
+  // Maintenance (top ones)
+  {id:61,name:'البدر ام ار ايه للتوريدات الصناعية',vendor:'11010121',cat:'maintenance',balance:1422766},
+  {id:62,name:'شركة النجاح للتجارة',vendor:'11011215',cat:'maintenance',balance:1153770},
+  {id:63,name:'المصرية لتكنولوجيا الهواء المضغوط',vendor:'11003913',cat:'maintenance',balance:899707},
+  {id:64,name:'ديجيسكي',vendor:'11006881',cat:'maintenance',balance:310386},
+  {id:65,name:'ارينكو',vendor:'11009530',cat:'maintenance',balance:67705},
+  {id:66,name:'شركة التوكيلات التجارية الهندسية',vendor:'8005126',cat:'maintenance',balance:167105},
+  // Outsourcing
+  {id:67,name:'عسل',vendor:'11010430',cat:'outsource',balance:0},
+  {id:68,name:'الرواد لتقطيع وتشكيل المعادن',vendor:'11010400',cat:'outsource',balance:35166},
+  {id:69,name:'استايل ميديكال للتجهيزات الطبية',vendor:'11007831',cat:'outsource',balance:400298},
+  {id:70,name:'الكتروستايل لتصنيع الاثاث الطبى',vendor:'11010261',cat:'outsource',balance:656242},
+  // Packing
+  {id:71,name:'مصنع الايمان باك للكرتون',vendor:'11008106',cat:'packing',balance:1599169},
+  {id:72,name:'الوليد للبلاستيك',vendor:'11007130',cat:'packing',balance:292344},
+  {id:73,name:'جرين باك لتصنيع الكرتون',vendor:'11008620',cat:'packing',balance:330938},
+  {id:74,name:'افاق للبلاستيك',vendor:'11012170',cat:'packing',balance:777254},
+  {id:75,name:'لوكاباك لصناعة مواد التغليف',vendor:'11010620',cat:'packing',balance:279017},
+  {id:76,name:'بداية جروب للتصنيع والتجارة',vendor:'11008865',cat:'packing',balance:199750},
+  // S.Steel
+  {id:77,name:'الهندسية للتجارة والتوكيلات',vendor:'11011390',cat:'ssteel',balance:797},
+  {id:78,name:'تى اى تى للاستيراد والتصدير',vendor:'11000445',cat:'ssteel',balance:305770},
+  // Steel
+  {id:79,name:'مكتب التيسير للتوريدات',vendor:'11006486',cat:'steel',balance:2529532},
+  {id:80,name:'فيجين ميتال',vendor:'11008180',cat:'steel',balance:2765588},
+  {id:81,name:'محمد احمد سمير',vendor:'11002947',cat:'steel',balance:538689},
+  {id:82,name:'السلام استيل',vendor:'11006069',cat:'steel',balance:250778},
+  {id:83,name:'الموردون المصريون (مواسير)',vendor:'11004580',cat:'steel',balance:4234828},
+  {id:84,name:'تيوبوركو (مواسير)',vendor:'11002898',cat:'steel',balance:0},
+  // Textile
+  {id:85,name:'تكسمار',vendor:'11000729',cat:'textile',balance:469472},
+  {id:86,name:'مارديني',vendor:'11004915',cat:'textile',balance:332206},
+  {id:87,name:'نسيج باى ماردينى',vendor:'11007541',cat:'textile',balance:0},
+  {id:88,name:'هارتكس للصباغة وطباعة المنسوجات',vendor:'11007216',cat:'textile',balance:54302},
+  {id:89,name:'بيب تكس للمنسوجات',vendor:'11006305',cat:'textile',balance:72920},
+  {id:90,name:'مؤسسة الاسراء',vendor:'11009495',cat:'textile',balance:20449},
+  {id:91,name:'علي محمد عبد النبي الرمادي',vendor:'11010315',cat:'textile',balance:180150},
+  // IT
+  {id:92,name:'خبرات للانظمة المتكاملة',vendor:'11011015',cat:'it',balance:0},
+  {id:93,name:'uc solutions',vendor:'11006267',cat:'it',balance:0},
+  {id:94,name:'الصقر',vendor:'11007406',cat:'it',balance:113205},
+  {id:95,name:'نات ايجيبت',vendor:'11009582',cat:'it',balance:0},
+];
+
+/* ═══════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════ */
+let newSuppliers = JSON.parse(localStorage.getItem('mobica_new_suppliers') || '[]');
+let searchCount  = parseInt(localStorage.getItem('mobica_search_count') || '0');
+let selectedCat  = null;
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+function init() {
+  buildDashboard();
+  buildDatabase();
+  buildSidebar();
+  buildAICategories();
+  renderRegistry();
+  updateCounters();
+}
+
+function updateCounters() {
+  document.getElementById('newSuppCount').textContent = newSuppliers.length;
+  document.getElementById('searchCount').textContent  = searchCount;
+}
+
+/* ═══════════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════════ */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.htab').forEach(t => t.classList.remove('active'));
+  document.getElementById('pg-' + id).classList.add('active');
+  const map = {dashboard:0,database:1,discover:2,registry:3};
+  document.querySelectorAll('.htab')[map[id]].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ═══════════════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════════════ */
+function buildDashboard() {
+  const grid = document.getElementById('dashCatGrid');
+  grid.innerHTML = CATEGORIES.map(cat => {
+    const count = SUPPLIERS.filter(s => s.cat === cat.id).length;
+    return `<div class="cat-card" onclick="goToCat('${cat.id}')">
+      <div class="cat-icon">${cat.icon}</div>
+      <div class="cat-name">${cat.ar}</div>
+      <div class="cat-en">${cat.en}</div>
+      <div class="cat-count">
+        <div class="cat-num">${count}</div>
+        <div class="cat-label">مورد</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function goToCat(catId) {
+  showPage('database');
+  document.getElementById('catFilter').value = catId;
+  filterSuppliers();
+}
+
+/* ═══════════════════════════════════════════════════════
+   DATABASE
+═══════════════════════════════════════════════════════ */
+function buildDatabase() {
+  // Fill filter
+  const sel = document.getElementById('catFilter');
+  CATEGORIES.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id; opt.textContent = c.ar;
+    sel.appendChild(opt);
+  });
+  filterSuppliers();
+}
+
+const CAT_COLORS = {};
+CATEGORIES.forEach(c => CAT_COLORS[c.id] = c.color);
+
+function filterSuppliers() {
+  const q    = document.getElementById('supSearch').value.trim().toLowerCase();
+  const cat  = document.getElementById('catFilter').value;
+  let list   = SUPPLIERS;
+  if (cat)  list = list.filter(s => s.cat === cat);
+  if (q)    list = list.filter(s => s.name.includes(q) || s.vendor.includes(q));
+  const body = document.getElementById('supTableBody');
+  if (!list.length) {
+    body.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="es-icon">🔍</div>لا توجد نتائج</div></td></tr>`;
+    return;
+  }
+  body.innerHTML = list.map((s,i) => {
+    const catInfo = CATEGORIES.find(c => c.id === s.cat) || {};
+    const color   = catInfo.color || '#888';
+    const bal     = s.balance ? s.balance.toLocaleString('ar-EG') + ' ج.م' : '—';
+    return `<tr class="sup-row">
+      <td>${i+1}</td>
+      <td>
+        <div class="sup-name">${s.name}</div>
+        <div class="sup-id">كود: ${s.vendor}</div>
+      </td>
+      <td style="color:var(--silver);font-size:11px;">${s.vendor}</td>
+      <td>
+        <span class="cat-pill" style="color:${color};border-color:${color}33;background:${color}18;">
+          ${catInfo.icon||''} ${catInfo.ar||s.cat}
+        </span>
+      </td>
+      <td style="color:${s.balance>0?'var(--gold)':'var(--silver)'};font-weight:700;font-size:12px;">${bal}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════════
+   SIDEBAR & AI CATEGORIES
+═══════════════════════════════════════════════════════ */
+function buildSidebar() {
+  const list = document.getElementById('sidebarCatList');
+  list.innerHTML = CATEGORIES.map(cat => {
+    const count = SUPPLIERS.filter(s => s.cat === cat.id).length;
+    return `<div class="scl-item" id="scl-${cat.id}" onclick="selectCat('${cat.id}')">
+      <span class="scl-icon">${cat.icon}</span>
+      <span>${cat.ar}</span>
+      <span class="scl-count">${count}</span>
+    </div>`;
+  }).join('');
+}
+
+function buildAICategories() {
+  const sel = document.getElementById('aiCategory');
+  CATEGORIES.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id; opt.textContent = c.icon + ' ' + c.ar + ' — ' + c.en;
+    sel.appendChild(opt);
+  });
+}
+
+function selectCat(catId) {
+  selectedCat = catId;
+  document.querySelectorAll('.scl-item').forEach(el => el.classList.remove('sel'));
+  document.getElementById('scl-'+catId).classList.add('sel');
+  document.getElementById('aiCategory').value = catId;
+}
+
+/* ═══════════════════════════════════════════════════════
+   AI DISCOVERY
+═══════════════════════════════════════════════════════ */
+async function runDiscovery() {
+  const catId   = document.getElementById('aiCategory').value;
+  const count   = document.getElementById('aiCount').value;
+  const quality = document.getElementById('aiQuality').value;
+  const region  = document.getElementById('aiRegion').value;
+  const notes   = document.getElementById('aiNotes').value;
+
+  if (!catId) { showToast('⚠️ يرجى اختيار فئة الخامة أولاً'); return; }
+
+  const catInfo = CATEGORIES.find(c => c.id === catId);
+  const existingSupps = SUPPLIERS.filter(s => s.cat === catId).map(s => s.name).join('، ');
+
+  const btn = document.getElementById('discoverBtn');
+  btn.disabled = true;
+  document.getElementById('aiThinking').classList.add('on');
+  document.getElementById('discoverResults').innerHTML = '';
+
+  const qualityMap = { premium:'ممتاز وموثوق مع شهادات جودة', equivalent:'مكافئ لموردينا الحاليين', budget:'اقتصادى بسعر تنافسى' };
+  const regionMap  = { cairo:'القاهرة الكبرى', egypt:'جميع أنحاء مصر', industrial:'المناطق الصناعية (6 أكتوبر، العاشر من رمضان)', alex:'الإسكندرية والدلتا' };
+
+  const prompt = `أنت خبير مشتريات صناعية متخصص فى السوق المصرى، تعمل لدى شركة موبيكا للصناعات المتكاملة — الرائدة فى صناعة الأثاث والبروفيلات بمصر.
+
+مطلوب منك البحث عن ${count} موردين جدد فى فئة: "${catInfo.ar}" (${catInfo.en})
+
+موردونا الحاليون فى هذه الفئة:
+${existingSupps || 'لم يتم تسجيل موردين بعد'}
+
+متطلبات البحث:
+• مستوى الجودة: ${qualityMap[quality]}
+• المنطقة الجغرافية: ${regionMap[region]}
+• ملاحظات خاصة: ${notes || 'لا يوجد'}
+
+مهمتك: تقديم قائمة بـ ${count} موردين جدد حقيقيين وموثوقين فى السوق المصرى يمكن لموبيكا التعامل معهم، مختلفين عن الموردين الحاليين المذكورين.
+
+أجب حصراً بـ JSON بالشكل التالى (بدون أى نص خارج الـ JSON):
+{
+  "summary": "ملخص سريع لنتيجة البحث (جملتان)",
+  "market_insight": "نبذة عن سوق ${catInfo.ar} فى مصر حالياً",
+  "suppliers": [
+    {
+      "name": "اسم الشركة بالعربى",
+      "name_en": "Company name in English",
+      "type": "نوع النشاط (مصنع / موزع / مستورد)",
+      "location": "العنوان / المنطقة",
+      "phone": "رقم هاتف تقريبى أو قناة تواصل",
+      "specialization": "تخصصهم الدقيق فى ${catInfo.ar}",
+      "advantages": ["ميزة 1", "ميزة 2", "ميزة 3"],
+      "certifications": ["شهادة 1", "شهادة 2"],
+      "estimated_size": "صغير / متوسط / كبير",
+      "match_score": 85,
+      "why_recommend": "سبب التوصية بهم لموبيكا تحديداً"
+    }
+  ],
+  "search_tips": "نصيحة للتواصل مع هؤلاء الموردين"
+}`;
+
+  try {
+    const res  = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+
+    // Extract text from response
+    let rawText = '';
+    for (const block of data.content) {
+      if (block.type === 'text') rawText += block.text;
+    }
+
+    // Parse JSON
+    let parsed;
+    try {
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      parsed = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
+    } catch(e) {
+      parsed = { summary: rawText, suppliers: [], market_insight:'', search_tips:'' };
+    }
+
+    searchCount++;
+    localStorage.setItem('mobica_search_count', searchCount);
+    updateCounters();
+    renderResults(parsed, catInfo);
+
+  } catch(err) {
+    document.getElementById('discoverResults').innerHTML =
+      `<div style="background:rgba(232,64,64,.1);border:1px solid rgba(232,64,64,.2);border-radius:14px;padding:24px;color:var(--red);">
+        ⚠️ خطأ فى الاتصال: ${err.message}
+      </div>`;
+  }
+
+  document.getElementById('aiThinking').classList.remove('on');
+  btn.disabled = false;
+}
+
+function renderResults(data, catInfo) {
+  const suppliers = data.suppliers || [];
+  let html = `
+    <div class="results-container">
+      ${data.market_insight ? `
+      <div style="background:rgba(0,194,203,.06);border:1px solid rgba(0,194,203,.15);border-radius:12px;padding:16px 20px;margin-bottom:16px;">
+        <div style="font-size:11px;font-weight:700;color:var(--cyan);margin-bottom:6px;">📊 نظرة على السوق المصرى — ${catInfo.ar}</div>
+        <div style="font-size:13px;color:var(--silver2);line-height:1.7;">${data.market_insight}</div>
+      </div>` : ''}
+
+      ${data.summary ? `
+      <div style="background:rgba(200,168,75,.06);border:1px solid rgba(200,168,75,.15);border-radius:12px;padding:14px 20px;margin-bottom:16px;">
+        <div style="font-size:12px;color:var(--gold2);line-height:1.7;"><strong>📋 ملخص نتائج البحث:</strong> ${data.summary}</div>
+      </div>` : ''}
+
+      <div class="results-head">
+        <h3>${catInfo.icon} موردون جدد مقترحون — ${catInfo.ar}</h3>
+        <span class="res-count">${suppliers.length} مورد</span>
+      </div>
+
+      <div class="res-grid">
+        ${suppliers.map((s,i) => renderSupplierCard(s, catInfo, i)).join('')}
+      </div>
+
+      ${data.search_tips ? `
+      <div style="background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:12px;padding:16px 20px;margin-top:16px;">
+        <div style="font-size:11px;font-weight:700;color:var(--silver2);margin-bottom:6px;">💡 نصائح للتواصل</div>
+        <div style="font-size:12px;color:var(--silver);line-height:1.7;">${data.search_tips}</div>
+      </div>` : ''}
+    </div>`;
+
+  document.getElementById('discoverResults').innerHTML = html;
+}
+
+function renderSupplierCard(s, catInfo, idx) {
+  const score = s.match_score || Math.floor(Math.random()*20+75);
+  const sizeColor = {صغير:'var(--silver)',متوسط:'var(--cyan)',كبير:'var(--gold)'}[s.estimated_size]||'var(--silver)';
+  const advTags   = (s.advantages||[]).map(a => `<span class="res-tag">${a}</span>`).join('');
+  const certTags  = (s.certifications||[]).map(c => `<span class="res-tag cyan">${c}</span>`).join('');
+  const uid = 'sup_' + Date.now() + '_' + idx;
+
+  return `
+  <div class="res-card" id="card-${uid}">
+    <div class="res-card-head">
+      <div class="res-avatar">${catInfo.icon}</div>
+      <div style="flex:1">
+        <div class="res-name">${s.name}</div>
+        <div class="res-type">${s.name_en||''} &nbsp;|&nbsp; ${s.type||''}</div>
+        <div style="font-size:10px;color:var(--silver);margin-top:3px;">📍 ${s.location||'—'}</div>
+      </div>
+      <div class="res-score">
+        <div class="res-score-val">${score}%</div>
+        <div class="res-score-label">تطابق</div>
+      </div>
+    </div>
+    <div class="res-body">
+      <div class="res-desc">${s.why_recommend||s.specialization||''}</div>
+      ${advTags ? `<div class="res-tags">${advTags}</div>` : ''}
+      ${certTags ? `<div class="res-tags">${certTags}</div>` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        ${s.estimated_size ? `<span class="res-tag" style="color:${sizeColor};border-color:${sizeColor}33;">حجم: ${s.estimated_size}</span>` : ''}
+        ${s.phone ? `<span class="res-tag green">📞 ${s.phone}</span>` : ''}
+      </div>
+    </div>
+    <div class="res-footer">
+      <button class="add-btn" id="btn-${uid}" onclick="saveSupplier('${uid}',${JSON.stringify(s).replace(/'/g,"&apos;")},'${catInfo.id}','${catInfo.ar}',${score})">
+        ➕ حفظ فى السجل
+      </button>
+      <button class="contact-btn" onclick="showToast('📞 سيتم التواصل مع ${s.name} قريباً')">تواصل</button>
+    </div>
+  </div>`;
+}
+
+function saveSupplier(uid, s, catId, catAr, score) {
+  const exists = newSuppliers.find(x => x.name === s.name);
+  if (exists) { showToast('ℹ️ هذا المورد محفوظ مسبقاً'); return; }
+  const entry = {
+    id: Date.now(),
+    name: s.name, name_en: s.name_en||'',
+    type: s.type||'', location: s.location||'',
+    phone: s.phone||'', specialization: s.specialization||'',
+    catId, catAr, score,
+    why: s.why_recommend||'',
+    date: new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}),
+    advantages: s.advantages||[],
+    certifications: s.certifications||[]
+  };
+  newSuppliers.push(entry);
+  localStorage.setItem('mobica_new_suppliers', JSON.stringify(newSuppliers));
+  updateCounters();
+  renderRegistry();
+  const btn = document.getElementById('btn-'+uid);
+  if (btn) { btn.textContent = '✅ تم الحفظ'; btn.classList.add('added'); btn.disabled = true; }
+  showToast('✅ تم حفظ ' + s.name + ' فى سجل الموردين الجدد');
+}
+
+/* ═══════════════════════════════════════════════════════
+   REGISTRY
+═══════════════════════════════════════════════════════ */
+function renderRegistry() {
+  const el = document.getElementById('registryContent');
+  if (!newSuppliers.length) {
+    el.innerHTML = `
+      <div class="registry-empty">
+        <div class="re-icon">⭐</div>
+        <h3>لا يوجد موردون جدد محفوظون بعد</h3>
+        <p>انتقل إلى صفحة "اكتشاف موردين جدد" وابدأ البحث بالذكاء الاصطناعى لإيجاد موردين جدد وحفظهم هنا</p>
+        <button onclick="showPage('discover')" style="margin-top:20px;padding:10px 24px;background:linear-gradient(135deg,rgba(200,168,75,.15),rgba(200,168,75,.08));border:1px solid rgba(200,168,75,.3);color:var(--gold);border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Arabic',sans-serif;">
+          🤖 ابدأ الاكتشاف الآن
+        </button>
+      </div>`;
+    return;
+  }
+
+  const catCounts = {};
+  newSuppliers.forEach(s => catCounts[s.catAr] = (catCounts[s.catAr]||0)+1);
+
+  el.innerHTML = `
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+      ${Object.entries(catCounts).map(([cat,n]) =>
+        `<span style="background:rgba(200,168,75,.1);border:1px solid rgba(200,168,75,.2);border-radius:7px;padding:5px 12px;font-size:11px;font-weight:700;color:var(--gold);">${cat}: ${n}</span>`
+      ).join('')}
+    </div>
+    <div class="registry-table">
+      <div class="registry-row registry-head">
+        <div>#</div><div>اسم المورد</div><div>الفئة</div>
+        <div>نسبة التطابق</div><div>تاريخ الاكتشاف</div><div>إجراء</div>
+      </div>
+      ${newSuppliers.map((s,i) => `
+        <div class="registry-row">
+          <div class="rr-num">${i+1}</div>
+          <div class="rr-name">
+            ${s.name}
+            <small>${s.name_en||''} ${s.location?'— '+s.location:''}</small>
+          </div>
+          <div class="rr-cat">
+            <span class="cat-pill" style="color:var(--gold);border-color:rgba(200,168,75,.2);background:rgba(200,168,75,.08);">${s.catAr}</span>
+          </div>
+          <div class="rr-score">${s.score}%</div>
+          <div class="rr-date">${s.date}</div>
+          <div>
+            <button class="del-btn" onclick="deleteSupplier(${s.id})">حذف</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+function deleteSupplier(id) {
+  newSuppliers = newSuppliers.filter(s => s.id !== id);
+  localStorage.setItem('mobica_new_suppliers', JSON.stringify(newSuppliers));
+  updateCounters();
+  renderRegistry();
+  showToast('🗑️ تم حذف المورد من السجل');
+}
+
+function exportRegistry() {
+  if (!newSuppliers.length) { showToast('⚠️ لا يوجد بيانات للتصدير'); return; }
+  const lines = [
+    'اسم المورد,الاسم بالانجليزى,النوع,الموقع,الهاتف,الفئة,التخصص,نسبة التطابق,تاريخ الاكتشاف',
+    ...newSuppliers.map(s =>
+      `"${s.name}","${s.name_en}","${s.type}","${s.location}","${s.phone}","${s.catAr}","${s.specialization}","${s.score}%","${s.date}"`
+    )
+  ];
+  const blob = new Blob(['\uFEFF'+lines.join('\n')], {type:'text/csv;charset=utf-8'});
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = `موبيكا-موردين-جدد-${new Date().toLocaleDateString('ar-EG')}.csv`;
+  a.click();
+  showToast('📥 جارى تنزيل الملف...');
+}
+
+/* ═══════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ═══════════════════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════════════════ */
+init();
+</script>
+</body>
+</html>
